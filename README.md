@@ -1,30 +1,13 @@
-# portfolio
+# Mohil Patel’s portfolio
 
-Mohil Patel's personal portfolio — a static single-page site, no build step.
+The homepage is a static site with a Blueprint illustration. Run `npm install` and `npm start`, then open `http://localhost:8080`. You can also use any static HTTP server from the repository root. The browser loads ES modules, so opening the HTML directly from disk will disable the interactive features.
 
-## Structure
+## Editing the site
 
-- `index.html` — the entire site (nav, hero, about, experience, projects, contact, footer)
-- `css/` — one stylesheet per concern (`variables`, `base`, `animations`, then one per section), loaded as separate `<link>` tags
-- `js/` — small ES modules loaded via `<script type="module">`: `nav.js` (mobile menu), `reveal.js` (scroll-in animations), `contact-form.js` (validation + submission), `main.js` (entry point)
-- `404.html` — GitHub Pages error page
-- `img/` — photos referenced by the hero section
+- `index.html` contains the copy, roles, project archive and contact form. All sections remain readable without JavaScript.
+- `css/variables.css` defines the palette and motion timing. The remaining stylesheets are grouped by section.
+- `js/launchpad.js` draws the three stages on a 640 × 560 canvas. `js/reveal.js` handles playback, reduced motion and pausing when the illustration leaves the viewport. `img/launchpad.webp` is the static final frame.
+- `js/nav.js` switches the visible experience panels. Native disclosure controls expand each project.
+- `js/contact-form.js` enhances the HTML form with validation, submission feedback and recovery. The existing Formspree endpoint lives in the form action. A real submission sends a message.
 
-## Running locally
-
-```
-npm install
-npm start
-```
-
-Serves the site at `http://localhost:8080` via `node-static` (see `index.js`). Since there's no build step, editing any HTML/CSS/JS file just needs a browser refresh.
-
-## Contact form
-
-The form posts to [Formspree](https://formspree.io) so submissions reach an inbox without a custom backend. To enable it:
-
-1. Sign up at formspree.io (free tier) and create a form pointed at your email.
-2. Copy the endpoint it gives you (`https://formspree.io/f/xxxxxxx`).
-3. Paste it into `FORMSPREE_ENDPOINT` in `js/contact-form.js`.
-
-Until that's set, submissions will fail gracefully and show a message pointing visitors to email you directly.
+No build step is required. The site uses relative asset paths and keeps the custom domain in `CNAME`.

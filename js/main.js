@@ -3,5 +3,5 @@ import { initReveal } from './reveal.js';
 import { initContactForm } from './contact-form.js';
 
 initNav();
-initReveal();
 initContactForm();
+initReveal();
