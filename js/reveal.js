@@ -6,14 +6,17 @@ const stages = [
   ['Ship multiple products', 'Three rockets launch for Yggdrasil, payroll and order management.'],
 ];
 
-export function initReveal() {
+// A standalone module lets the hero start while the rest of the page is still loading.
+function initReveal() {
   const scene = document.querySelector('.scene');
   const canvas = scene.querySelector('canvas');
   if (!canvas.getContext('2d')?.roundRect) return;
 
   const style = getComputedStyle(scene);
-  const duration = parseFloat(style.getPropertyValue('--motion-signal'));
-  const transfer = parseFloat(style.getPropertyValue('--motion-expand')) / duration;
+  // A cached stylesheet from before Blueprint may lack these millisecond tokens.
+  const duration = parseFloat(style.getPropertyValue('--motion-signal')) || 3000;
+  const expand = parseFloat(style.getPropertyValue('--motion-expand')) || 850;
+  const transfer = expand / duration;
   const draw = createLaunchpad(canvas, transfer);
   const roles = [...document.querySelectorAll('[data-beat]')];
   const caption = scene.querySelector('figcaption');
@@ -25,7 +28,7 @@ export function initReveal() {
   let previous = null;
   let selected = -1;
   let active = false;
-  let visible = !('IntersectionObserver' in window);
+  let visible = false;
 
   function render(stage = Math.min(2, Math.floor(position))) {
     draw(position);
@@ -76,14 +79,16 @@ export function initReveal() {
     setPlaying(true);
   });
 
-  if (!visible) {
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      schedule();
-    });
-    observer.observe(canvas);
+  // Do not depend on the observer's first notification. The canvas has no
+  // layout box until the poster has been replaced.
+  function syncVisibility(event) {
+    const rect = canvas.getBoundingClientRect();
+    const inView = rect.bottom >= 0 && rect.top <= window.innerHeight;
+    if (inView === visible && (event?.type === 'scroll' || event?.type === 'resize')) return;
+    visible = inView;
+    schedule();
   }
-  document.addEventListener('visibilitychange', schedule);
+
   reduced.addEventListener('change', () => inspect(2));
   if (reduced.matches) inspect(2);
   else {
@@ -91,4 +96,23 @@ export function initReveal() {
     setPlaying(true);
   }
   scene.classList.add('ready');
+  syncVisibility();
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      const inView = entries[entries.length - 1].isIntersecting;
+      if (visible === inView) return;
+      visible = inView;
+      schedule();
+    });
+    observer.observe(canvas);
+  } else {
+    window.addEventListener('scroll', syncVisibility, { passive: true });
+    window.addEventListener('resize', syncVisibility);
+  }
+  document.addEventListener('visibilitychange', syncVisibility);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) syncVisibility();
+  });
 }
+
+initReveal();
